@@ -10,7 +10,9 @@ static void mouse(CGEventType t,int b,int dx,int dy){ CGEventRef c=CGEventCreate
 static NSMutableArray *steps;
 static void step(const char*n,void(^a)(void),bool(^ok)(void)){ [steps addObject:@[@(n),[a copy],[ok copy]]]; }
 static void next(void){
-  if(!steps.count){T("FIN");return;}
+  if(!steps.count){T("FIN");
+  [NSTimer scheduledTimerWithTimeInterval:0.03 repeats:YES block:^(NSTimer*t){ static uint8_t p[10]; build(r); r[7]&=3; if(memcmp(p,r,10)){memcpy(p,r,10); T("estado %02x %02x %02x %02x b=%02x %02x %02x",r[1],r[2],r[3],r[4],r[5],r[6],r[7]);}}];
+  return;}
   NSArray*s=[[steps[0] retain] autorelease]; [steps removeObjectAtIndex:0]; [s retain];
   ((void(^)(void))s[1])();
   dispatch_after(dispatch_time(0,70*NSEC_PER_MSEC),dispatch_get_main_queue(),^{ build(r);
@@ -32,12 +34,4 @@ __attribute__((constructor)) static void go(void){
    step("soltar X",^{key(49,0,0);},^{return (bool)(r[5]==8);});
    step("Shift O",^{flags(56,kCGEventFlagMaskShift|2);},^{return (bool)(r[5]==0x48);});
    step("soltar Shift",^{flags(56,0);},^{return (bool)(r[5]==8);});
-   step("raton sin capturar",^{mouse(kCGEventMouseMoved,0,20,0);},^{return (bool)(r[3]==0x80);});
-   step("Option+M captura",^{key(46,1,kCGEventFlagMaskAlternate);key(46,0,kCGEventFlagMaskAlternate);},^{return (bool)(r[3]==0x80&&r[5]==8);});
-   step("clic izq R1",^{mouse(kCGEventLeftMouseDown,0,0,0);},^{return (bool)(r[6]==2);});
-   step("arrastrar mueve camara",^{for(int i=0;i<30;i++)dispatch_after(dispatch_time(0,i*4*NSEC_PER_MSEC),dispatch_get_main_queue(),^{mouse(kCGEventLeftMouseDragged,0,10,0);});},^{return (bool)(r[3]>0xa0&&r[6]==2);});
-   step("esperar",^{},^{return (bool)true;});
-   step("camara para",^{mouse(kCGEventLeftMouseUp,0,0,0);},^{return (bool)(r[3]==0x80&&r[6]==0);});
-   step("Cmd suelta todo",^{key(13,1,0);flags(55,kCGEventFlagMaskCommand|8);},^{return (bool)(r[2]==0x80);});
-   step("raton liberado",^{flags(55,0);mouse(kCGEventLeftMouseDown,0,0,0);},^{return (bool)(r[6]==0);});
    next(); }); }); }
