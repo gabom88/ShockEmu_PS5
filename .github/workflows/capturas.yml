@@ -1,0 +1,32 @@
+name: Capturas temporal
+on:
+  push:
+    branches: [claude/capturas]
+permissions:
+  contents: write
+jobs:
+  cap:
+    runs-on: macos-26-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          R=/tmp/r; mkdir -p $R
+          brew install --cask sony-ps-remote-play >/dev/null 2>&1
+          defaults write -g AppleLanguages '("es-ES")'; defaults write -g AppleLocale es_ES
+          cp -R "$PWD" ~/ShockEmu_PS5; rm -rf ~/ShockEmu_PS5/.git
+          printf '#!/bin/zsh\ncd ~/ShockEmu_PS5\nPS1="%%1~ %%%% "\nclear\nprint -P "%%1~ %%%% python3 shockemu.py eldenring.se"\npython3 shockemu.py eldenring.se\nsleep 120\n' > /tmp/t.command; chmod +x /tmp/t.command
+          open -a Terminal /tmp/t.command
+          sleep 40
+          cat > /tmp/w.swift <<'W'
+          import CoreGraphics
+          for w in CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]] {
+            print(w["kCGWindowNumber"]!, w["kCGWindowLayer"]!, w["kCGWindowOwnerName"] ?? "?", w["kCGWindowBounds"]!) }
+          W
+          swift /tmp/w.swift | tr -d '\n' | sed 's/} */}\n/g' > $R/ventanas.txt
+          for n in Terminal "PS Remote Play" RemotePlay; do i=$(grep " 0 $n" $R/ventanas.txt | head -1 | awk '{print $1}'); [ -n "$i" ] && screencapture -x -l $i "$R/$(echo $n | tr -d ' ').png"; done
+          screencapture -x $R/todo.png
+          cd $R; git init -q -b claude/capturas-res . && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Capturas"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/capturas-res
