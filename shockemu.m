@@ -204,6 +204,10 @@ static void setCaptured(bool on) {
 	for (int i = IN_MOUSE; i < IN_COUNT; i++) { gDown[i] = false; gPressedUntil[i] = 0; }
 	resetMouseLocked();
 	pthread_mutex_unlock(&gLock);
+	if (on) { // The hidden cursor stays put, so clicks must land on the game and not on a menu or another window
+		NSRect f = NSApp.keyWindow.frame;
+		CGWarpMouseCursorPosition(CGPointMake(NSMidX(f), NSMaxY(NSScreen.screens[0].frame) - NSMidY(f)));
+	}
 	CGAssociateMouseAndMouseCursorPosition(!on);
 	if (on) [NSCursor hide]; else [NSCursor unhide];
 	LOG("Mouse %{public}@", on ? @"captured" : @"released");
