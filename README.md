@@ -40,13 +40,11 @@ Cierra PS Remote Play si está abierto y ejecuta:
 python3 shockemu.py eldenring.se
 ```
 
-![ShockEmu en la Terminal](assets/terminal.png)
-
 La primera vez tarda un poco más, porque prepara una copia de PS Remote Play. Abre siempre el juego con este comando: si abres la app original, el teclado y el ratón no funcionarán.
 
 ### 3. Conéctate a tu consola
 
-Pulsa **Sign In**, inicia sesión con tu cuenta de PlayStation y elige tu consola. Es posible que tengas que iniciar sesión aunque ya lo hubieras hecho en la app original.
+Pulsa **Iniciar sesión**, entra con tu cuenta de PlayStation y elige tu consola. Es posible que tengas que iniciar sesión aunque ya lo hubieras hecho en la app original.
 
 ### 4. Juega
 

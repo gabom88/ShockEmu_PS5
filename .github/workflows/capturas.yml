@@ -17,7 +17,6 @@ jobs:
           defaults write -g AppleLanguages '("es-ES")'; defaults write -g AppleLocale es_ES
           cp -R "$PWD" ~/ShockEmu_PS5; rm -rf ~/ShockEmu_PS5/.git
           printf '#!/bin/zsh\ncd ~/ShockEmu_PS5\nPS1="%%1~ %%%% "\nclear\nprint -P "%%1~ %%%% python3 shockemu.py eldenring.se"\npython3 shockemu.py eldenring.se\nsleep 120\n' > /tmp/t.command; chmod +x /tmp/t.command
-          open -a Terminal /tmp/t.command
           cat > /tmp/w.swift <<'W'
           import CoreGraphics
           for w in CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]] {
@@ -25,10 +24,21 @@ jobs:
           W
           swiftc /tmp/w.swift -o /tmp/w
           lista() { /tmp/w | tr -d '\n' | sed 's/} */}\n/g' > $R/ventanas.txt; }
-          for k in $(seq 60); do lista; grep -q " 0 Terminal" $R/ventanas.txt && grep -qE " 0 (PS )?Remote ?Play" $R/ventanas.txt && break; sleep 4; done
-          open -a Terminal; sleep 45; lista
-          for n in Terminal "PS Remote Play" RemotePlay; do i=$(grep " 0 $n" $R/ventanas.txt | head -1 | awk '{print $1}'); [ -n "$i" ] && screencapture -x -l $i "$R/$(echo $n | tr -d ' ').png"; done
-          screencapture -x $R/todo.png
+          foto() { lista; i=$(grep " 0 $1" $R/ventanas.txt | head -1 | awk '{print $1}'); [ -n "$i" ] && screencapture -x -l $i $R/$2.png; }
+          open -a Terminal
+          (cd ~/ShockEmu_PS5 && python3 shockemu.py eldenring.se)
+          for k in $(seq 20); do lista; grep -q " 0 PS Remote" $R/ventanas.txt && break; sleep 2; done
+          sleep 5; foto "PS Remote" app
+          cat > /tmp/k.c <<'K'
+          #include <ApplicationServices/ApplicationServices.h>
+          int main(){for(int d=1;d>=0;d--){CGEventRef e=CGEventCreateKeyboardEvent(0,43,d);CGEventSetFlags(e,kCGEventFlagMaskCommand);CGEventPost(kCGHIDEventTap,e);usleep(80000);}}
+          K
+          clang -include unistd.h /tmp/k.c -framework ApplicationServices -o /tmp/k
+          open -a "$HOME/Library/Application Support/ShockEmu/RemotePlay.app"; sleep 2; /tmp/k; sleep 5; foto "PS Remote" ajustes; screencapture -x $R/todo1.png
+          pkill -x RemotePlay; sleep 2
+          for k in $(seq 25); do lista; grep -q " 0 Terminal" $R/ventanas.txt && break; sleep 3; done
+          open -a Terminal /tmp/t.command; sleep 35; open -a Terminal; sleep 5
+          foto Terminal terminal; screencapture -x $R/todo2.png
           cd $R; git init -q -b claude/capturas-res . && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Capturas"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/capturas-res
