@@ -1,0 +1,7 @@
+26 25 Control Center {    Height = 30;    Width = 42;    X = 1728;    Y = 0;}
+25 25 Control Center {    Height = 30;    Width = 150;    X = 1770;    Y = 0;}
+16 24 Window Server {    Height = 30;    Width = 1920;    X = 0;    Y = 0;}
+7 20 Dock {    Height = 1080;    Width = 1920;    X = 0;    Y = 0;}
+11 -2147483603 Finder {    Height = 1080;    Width = 1920;    X = 0;    Y = 0;}
+8 -2147483624 Dock {    Height = 1080;    Width = 1920;    X = 0;    Y = 0;}
+2 -2147483626 Window Server {    Height = 1080;    Width = 1920;    X = 0;    Y = 0;}
