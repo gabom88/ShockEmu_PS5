@@ -97,16 +97,16 @@ static void releaseAll(void) {
 // Mouse speed -> stick position. Mice and trackpads may report less often than we tick, so each
 // movement is spread over the ticks since the previous one and held until the next is overdue.
 static void updateLookLocked(uint64_t now) {
-	const uint64_t maxHold = 3 * kTickNs;
+	const uint64_t maxHold = 60000000; // Slow Macs deliver movement in batches up to about 30 ms apart
 	float dx = gMoveX, dy = gMoveY;
 	gMoveX = gMoveY = 0;
 	if (dx != 0 || dy != 0) {
 		uint64_t gap = now - gLastMove;
-		if (gLastMove == 0 || gap > maxHold) gap = kTickNs;
+		if (gLastMove == 0 || gap > maxHold) gap = 2 * kTickNs;
 		uint64_t ticks = MAX(1, (gap + kTickNs / 2) / kTickNs);
 		gHeldX = dx /= ticks;
 		gHeldY = dy /= ticks;
-		gHoldUntil = now + MIN(ticks * kTickNs + kTickNs / 2, maxHold);
+		gHoldUntil = now + MIN(ticks * kTickNs * 3 / 2 + kTickNs, maxHold);
 		gLastMove = now;
 	} else if (now < gHoldUntil) {
 		dx = gHeldX;

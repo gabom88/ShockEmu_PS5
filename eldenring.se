@@ -28,10 +28,10 @@ t = touchpad
 
 # escape = O
 
-# Map mouse to the right stick
-mouseLook.type = linear # 1:1 translation mode, no curve
+# Ratón = cámara (stick derecho)
 mouseLook.stick = right
-mouseLook.multY = -1 # Flips the Y axis for mouseLook
-mouseLook.deadZone = .05 # Sets the dead zone for the joystick
-mouseLook.decay = 5 # What the joystick movement is divided by at each tick (probably does very little)
-
+mouseLook.sensitivity = 1 # Más alto = cámara más rápida
+mouseLook.invertY = no # yes para invertir arriba y abajo
+mouseLook.deadZone = .12 # Súbelo si los movimientos pequeños no se notan
+mouseLook.curve = .8 # Menos de 1 da más respuesta a los movimientos lentos
+mouseLook.smoothing = .1 # 0 = inmediato, .9 = muy suave

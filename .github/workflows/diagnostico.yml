@@ -22,11 +22,12 @@ jobs:
           P=$(pgrep -x RemotePlay); sample $P 2 -file $R/sample.txt >/dev/null 2>&1; pkill -x RemotePlay; sleep 3
           A="$HOME/Library/Application Support/ShockEmu"; F="$A/RemotePlay.app/Contents/Frameworks"
           codesign -dvv --entitlements - "$A/RemotePlay.app" > $R/firma.txt 2>&1
+          sed 's/^static uint8_t \*gReport;/uint8_t *gReport;/' shockemu.m > /tmp/se.m; clang -dynamiclib -O2 -fno-objc-arc -framework AppKit -framework IOKit /tmp/se.m -o "$F/libshockemu.dylib"; codesign -fs - "$F/libshockemu.dylib"
           clang -dynamiclib -fno-objc-arc -framework AppKit ci/prueba.m -o "$F/prueba.dylib" 2>>$R/lanzador.txt; codesign -fs - "$F/prueba.dylib"
           codesign -fs - --entitlements "$A/permisos.plist" "$A/RemotePlay.app"
           C=$(python3 -c "import shockemu,pathlib;print(shockemu.compile_config(pathlib.Path('eldenring.se').read_text()))")
           open -n -a "$A/RemotePlay.app" --env "DYLD_INSERT_LIBRARIES=$F/libshockemu.dylib:$F/prueba.dylib" --env "SHOCKEMU_CONFIG=$C"
-          sleep 18; clang ci/poster.c -framework ApplicationServices -o /tmp/poster 2>>$R/lanzador.txt; /tmp/poster > $R/poster.txt 2>&1; screencapture -x $R/2.png; pgrep -fl RemotePlay >> $R/procesos.txt
+          sleep 18; clang ci/poster.c -framework ApplicationServices -o /tmp/poster 2>>$R/lanzador.txt; (sleep 2.5; screencapture -x $R/juego.png) & /tmp/poster > $R/poster.txt 2>&1; screencapture -x $R/2.png; pgrep -fl RemotePlay >> $R/procesos.txt
           log show --last 3m --predicate 'process == "RemotePlay" AND (eventMessage CONTAINS "[ShockEmu]" OR eventMessage CONTAINS "[Prueba]")' --style compact > $R/log.txt 2>&1
           cp ~/Library/Logs/DiagnosticReports/*emote* $R/ 2>/dev/null
           cd $R; git init -q -b claude/resultados . && git add -A

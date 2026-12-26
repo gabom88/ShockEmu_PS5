@@ -11,7 +11,7 @@ static NSMutableArray *steps;
 static void step(const char*n,void(^a)(void),bool(^ok)(void)){ [steps addObject:@[@(n),[a copy],[ok copy]]]; }
 static void next(void){
   if(!steps.count){T("FIN");
-  [NSTimer scheduledTimerWithTimeInterval:0.03 repeats:YES block:^(NSTimer*t){ static uint8_t p[10]; build(r); r[7]&=3; if(memcmp(p,r,10)){memcpy(p,r,10); T("estado %02x %02x %02x %02x b=%02x %02x %02x",r[1],r[2],r[3],r[4],r[5],r[6],r[7]);}}];
+  [NSTimer scheduledTimerWithTimeInterval:0.004 repeats:YES block:^(NSTimer*t){ static uint8_t p[10]; uint8_t**g=dlsym(RTLD_DEFAULT,"gReport"); memcpy(r,*g,10); r[7]&=3; if(memcmp(p,r,10)){memcpy(p,r,10); T("estado %02x %02x %02x %02x b=%02x %02x %02x",r[1],r[2],r[3],r[4],r[5],r[6],r[7]);}}];
   return;}
   NSArray*s=[[steps[0] retain] autorelease]; [steps removeObjectAtIndex:0]; [s retain];
   ((void(^)(void))s[1])();
