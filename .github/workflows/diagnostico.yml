@@ -1,0 +1,35 @@
+name: Diagnostico temporal
+on:
+  push:
+    branches: [claude/diagnostico]
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: macos-26-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          R=/tmp/r; mkdir -p $R; W=$PWD
+          brew install --cask sony-ps-remote-play >/dev/null 2>&1
+          /usr/bin/python3 --version > $R/lanzador.txt; python3 --version >> $R/lanzador.txt
+          /usr/bin/python3 shockemu.py --comprobar eldenring.se >> $R/lanzador.txt 2>&1
+          python3 shockemu.py eldenring.se >> $R/lanzador.txt 2>&1; echo "salida $?" >> $R/lanzador.txt
+          sleep 20; screencapture -x $R/1.png; pgrep -fl RemotePlay > $R/procesos.txt
+          python3 shockemu.py eldenring.se >> $R/lanzador.txt 2>&1; echo "ya abierto: $?" >> $R/lanzador.txt
+          P=$(pgrep -x RemotePlay); sample $P 2 -file $R/sample.txt >/dev/null 2>&1; pkill -x RemotePlay; sleep 3
+          A="$HOME/Library/Application Support/ShockEmu"; F="$A/RemotePlay.app/Contents/Frameworks"
+          codesign -dvv --entitlements - "$A/RemotePlay.app" > $R/firma.txt 2>&1
+          clang -dynamiclib -fno-objc-arc -framework AppKit ci/prueba.m -o "$F/prueba.dylib" 2>>$R/lanzador.txt; codesign -fs - "$F/prueba.dylib"
+          codesign -fs - --entitlements "$A/permisos.plist" "$A/RemotePlay.app"
+          C=$(python3 -c "import shockemu,pathlib;print(shockemu.compile_config(pathlib.Path('eldenring.se').read_text()))")
+          open -n -a "$A/RemotePlay.app" --env "DYLD_INSERT_LIBRARIES=$F/libshockemu.dylib:$F/prueba.dylib" --env "SHOCKEMU_CONFIG=$C"
+          sleep 24; screencapture -x $R/2.png; pgrep -fl RemotePlay >> $R/procesos.txt
+          log show --last 3m --predicate 'process == "RemotePlay" AND (eventMessage CONTAINS "[ShockEmu]" OR eventMessage CONTAINS "[Prueba]")' --style compact > $R/log.txt 2>&1
+          log show --last 3m --predicate 'eventMessage CONTAINS "RemotePlay" AND (process == "kernel" OR process == "tccd" OR process == "amfid" OR process == "syspolicyd")' --style compact | tail -40 > $R/sistema.txt 2>&1
+          cp ~/Library/Logs/DiagnosticReports/*emote* $R/ 2>/dev/null
+          cd $R; git init -q -b claude/resultados . && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Resultados $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/resultados
