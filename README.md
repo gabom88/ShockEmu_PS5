@@ -40,6 +40,13 @@ Cierra PS Remote Play si está abierto y ejecuta:
 python3 shockemu.py eldenring.se
 ```
 
+Verás algo así:
+
+```
+Preparando una copia de PS Remote Play 9.5.1...
+Listo. Durante la partida, Option+M o F8 captura y suelta el ratón.
+```
+
 La primera vez tarda un poco más, porque prepara una copia de PS Remote Play. Abre siempre el juego con este comando: si abres la app original, el teclado y el ratón no funcionarán.
 
 ### 3. Conéctate a tu consola
