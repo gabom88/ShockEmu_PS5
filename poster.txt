@@ -1,0 +1,11 @@
+permiso 1
+19:09:15.880 mover sin capturar
+19:09:16.822 Option+M
+cursor 600 616
+19:09:17.576 mover derecha
+19:09:18.697 mover arriba
+19:09:19.892 clic izq + arrastrar
+19:09:21.216 clic der
+19:09:21.733 W y Cmd
+19:09:22.537 clic liberado
+19:09:22.698 fin

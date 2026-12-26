@@ -1,0 +1,28 @@
+Executable=/Users/runner/Library/Application Support/ShockEmu/RemotePlay.app/Contents/MacOS/RemotePlay
+Identifier=com.playstation.RemotePlay
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=46419 flags=0x2(adhoc) hashes=1440+7 location=embedded
+Signature=adhoc
+Info.plist entries=29
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=98
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.device.audio-input
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.device.bluetooth
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.device.usb
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.server
+	[Value]
+		[Bool] true

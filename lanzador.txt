@@ -1,0 +1,8 @@
+Python 3.9.6
+Python 3.14.7
+eldenring.se: correcto
+Preparando una copia de PS Remote Play 9.5.1...
+Listo. Durante la partida, Option+M o F8 captura y suelta el ratón.
+salida 0
+PS Remote Play ya está abierto. Ciérralo y vuelve a intentarlo.
+ya abierto: 1
