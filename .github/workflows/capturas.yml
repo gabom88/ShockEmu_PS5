@@ -18,13 +18,15 @@ jobs:
           cp -R "$PWD" ~/ShockEmu_PS5; rm -rf ~/ShockEmu_PS5/.git
           printf '#!/bin/zsh\ncd ~/ShockEmu_PS5\nPS1="%%1~ %%%% "\nclear\nprint -P "%%1~ %%%% python3 shockemu.py eldenring.se"\npython3 shockemu.py eldenring.se\nsleep 120\n' > /tmp/t.command; chmod +x /tmp/t.command
           open -a Terminal /tmp/t.command
-          sleep 40
           cat > /tmp/w.swift <<'W'
           import CoreGraphics
           for w in CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]] {
             print(w["kCGWindowNumber"]!, w["kCGWindowLayer"]!, w["kCGWindowOwnerName"] ?? "?", w["kCGWindowBounds"]!) }
           W
-          swift /tmp/w.swift | tr -d '\n' | sed 's/} */}\n/g' > $R/ventanas.txt
+          swiftc /tmp/w.swift -o /tmp/w
+          lista() { /tmp/w | tr -d '\n' | sed 's/} */}\n/g' > $R/ventanas.txt; }
+          for k in $(seq 60); do lista; grep -q " 0 Terminal" $R/ventanas.txt && grep -qE " 0 (PS )?Remote ?Play" $R/ventanas.txt && break; sleep 4; done
+          sleep 6; lista
           for n in Terminal "PS Remote Play" RemotePlay; do i=$(grep " 0 $n" $R/ventanas.txt | head -1 | awk '{print $1}'); [ -n "$i" ] && screencapture -x -l $i "$R/$(echo $n | tr -d ' ').png"; done
           screencapture -x $R/todo.png
           cd $R; git init -q -b claude/capturas-res . && git add -A

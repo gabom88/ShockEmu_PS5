@@ -14,6 +14,7 @@
 
 static const uint64_t kTickNs = 8000000;     // 125 reports per second
 static const uint64_t kMinPressNs = 45000000; // Quick taps still last a few video frames
+enum { kLookTicks = 6 };                      // Mouse speed is averaged over 48 ms
 
 // ---------------------------------------------------------------------------------------------
 // Mapping
@@ -67,8 +68,8 @@ static bool gDown[IN_COUNT];
 static uint64_t gPressedUntil[IN_COUNT];
 static bool gCaptured;
 static float gMoveX, gMoveY;            // Mouse movement since the last tick
-static float gHeldX, gHeldY;            // Speed per tick held between mouse events
-static uint64_t gHoldUntil, gLastMove;
+static struct { float x, y; } gHistory[kLookTicks]; // Movement in each of the last ticks
+static int gHistoryAt, gMovingTicks;
 static float gStickX, gStickY;
 
 static uint64_t nowNs(void) { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW); }
@@ -82,8 +83,9 @@ static void setInput(int in, bool down) {
 }
 
 static void resetMouseLocked(void) {
-	gMoveX = gMoveY = gHeldX = gHeldY = gStickX = gStickY = 0;
-	gHoldUntil = gLastMove = 0;
+	gMoveX = gMoveY = gStickX = gStickY = 0;
+	memset(gHistory, 0, sizeof gHistory);
+	gMovingTicks = 0;
 }
 
 static void releaseAll(void) {
@@ -94,27 +96,24 @@ static void releaseAll(void) {
 	pthread_mutex_unlock(&gLock);
 }
 
-// Mouse speed -> stick position. Mice and trackpads may report less often than we tick, so each
-// movement is spread over the ticks since the previous one and held until the next is overdue.
-static void updateLookLocked(uint64_t now) {
-	const uint64_t maxHold = 60000000; // Slow Macs deliver movement in batches up to about 30 ms apart
-	float dx = gMoveX, dy = gMoveY;
+// Mouse speed -> stick position. Movement arrives unevenly, often in batches up to about 30 ms
+// apart, so the speed is averaged over the last few ticks. No movement is lost or counted twice.
+static void updateLookLocked(void) {
+	gHistory[gHistoryAt] = (typeof(*gHistory)){gMoveX, gMoveY};
+	gHistoryAt = (gHistoryAt + 1) % kLookTicks;
 	gMoveX = gMoveY = 0;
-	if (dx != 0 || dy != 0) {
-		uint64_t gap = now - gLastMove;
-		if (gLastMove == 0 || gap > maxHold) gap = 2 * kTickNs;
-		uint64_t ticks = MAX(1, (gap + kTickNs / 2) / kTickNs);
-		gHeldX = dx /= ticks;
-		gHeldY = dy /= ticks;
-		gHoldUntil = now + MIN(ticks * kTickNs * 3 / 2 + kTickNs, maxHold);
-		gLastMove = now;
-	} else if (now < gHoldUntil) {
-		dx = gHeldX;
-		dy = gHeldY;
-	} else {
+	float dx = 0, dy = 0;
+	for (int i = 0; i < kLookTicks; i++) { dx += gHistory[i].x; dy += gHistory[i].y; }
+	if (dx == 0 && dy == 0) {
 		gStickX = gStickY = 0;
+		gMovingTicks = 0;
 		return;
 	}
+	// When movement starts, average only over the time it has lasted so the camera reacts at once
+	if (gMovingTicks < kLookTicks) gMovingTicks++;
+	int ticks = MAX(2, gMovingTicks);
+	dx /= ticks;
+	dy /= ticks;
 	// At sensitivity 1, about 20 points per tick push the stick all the way
 	float vx = dx * gLook.sensX / 20, vy = dy * gLook.sensY / 20;
 	float mag = hypotf(vx, vy);
@@ -150,7 +149,7 @@ void shockemu_build_report(uint8_t report[64]) {
 	uint32_t on = 0;
 	for (int i = 0; i < IN_COUNT; i++)
 		if (gDown[i] || now < gPressedUntil[i]) on |= gMap[i];
-	if (gLook.enabled && gCaptured) updateLookLocked(now);
+	if (gLook.enabled && gCaptured) updateLookLocked();
 	float mouseX = gStickX, mouseY = gStickY;
 	pthread_mutex_unlock(&gLock);
 
